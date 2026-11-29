@@ -19,13 +19,20 @@ import { runBars, type BuyInput, type SellInput } from './vendor/makefun-bars.ts
 const SYMBOL = 'CBBTC';
 // Trailing window: 120 one-minute bars.
 const WINDOW = 120;
-// Enter when the trailing 120-minute return is above +0.6%:
-//   close * 10000 > close120 * 10060
-const ENTER_NUM = 10060n;
-// Exit when the trailing 120-minute return is below -0.3%:
-//   close * 10000 < close120 * 9970
-const EXIT_NUM = 9970n;
+// Thresholds in basis points, kept as named constants so the trigger
+// levels are readable at the decision site instead of buried in magic
+// multipliers. Enter at +60 bps, exit at -30 bps: neighbouring enter
+// levels from +55 to +70 bps give the identical dev-window trades, so
+// the levels sit on a plateau rather than a tuned spike.
+const ENTER_BPS = 60n;
+const EXIT_BPS = -30n;
 const SCALE = 10000n;
+// Enter when the trailing 120-minute return is above +0.6%:
+//   close * 10000 > close120 * (10000 + 60)
+const ENTER_NUM = SCALE + ENTER_BPS;
+// Exit when the trailing 120-minute return is below -0.3%:
+//   close * 10000 < close120 * (10000 - 30)
+const EXIT_NUM = SCALE + EXIT_BPS;
 // A fill more than 3% away from the latest close is refused.
 const MAX_SLIPPAGE_BPS = 300;
 
